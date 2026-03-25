@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTMLEditor — Demo &amp; Documentación</title>
+  <link rel="stylesheet" href="../dist/htmleditor.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --brand: #2563eb;
+      --brand-dark: #1d4ed8;
+      --bg: #f9fafb;
+      --surface: #fff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --code-bg: #0f172a;
+      --code-text: #94a3b8;
+      --radius: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #2563eb 100%);
+      color: #fff;
+      padding: 56px 24px 48px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      opacity: .85;
+      margin: 0 0 24px;
+    }
+    .hero-badges {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.25);
+      color: #fff;
+    }
+
+    /* ── Nav tabs ── */
+    .nav-tabs {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      padding: 0 24px;
+    }
+    .nav-tab {
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border: none;
+      background: none;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color .15s, border-color .15s;
+    }
+    .nav-tab:hover { color: var(--brand); }
+    .nav-tab.active {
+      color: var(--brand);
+      border-bottom-color: var(--brand);
+    }
+
+    /* ── Content ── */
+    .content { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .section-desc {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 0 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-label-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--brand);
+      display: inline-block;
+    }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      overflow-x: auto;
+      margin: 0;
+      white-space: pre;
+    }
+    .code-block .kw { color: #c084fc; }
+    .code-block .fn { color: #60a5fa; }
+    .code-block .st { color: #34d399; }
+    .code-block .cm { color: #475569; font-style: italic; }
+    .code-block .ty { color: #f59e0b; }
+
+    /* ── Actions ── */
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 7px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      transition: all .15s;
+    }
+    .btn:hover { background: #eff6ff; border-color: var(--brand); color: var(--brand); }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
+    .btn-danger { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+    .btn-danger:hover { background: #dc2626; border-color: #dc2626; color: #fff; }
+
+    /* ── Output ── */
+    .output-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      margin: 16px 0 6px;
+    }
+    .output {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 6px;
+      padding: 12px 16px;
+      font-family: 'Fira Code', Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      min-height: 40px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    /* ── API table ── */
+    .api-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+    .api-table th {
+      background: var(--bg);
+      padding: 8px 12px;
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    .api-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .api-table tr:last-child td { border-bottom: none; }
+    .api-table code {
+      background: #eff6ff;
+      color: var(--brand);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Fira Code', Consolas, monospace;
+      font-size: 12px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .tag-method { background: #eff6ff; color: var(--brand); }
+    .tag-event  { background: #fef3c7; color: #92400e; }
+    .tag-cb     { background: #f0fdf4; color: #166534; }
+
+    /* ── Toolbar items grid ── */
+    .toolbar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .toolbar-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .toolbar-item code {
+      font-family: 'Fira Code', Consolas, monospace;
+      font-size: 11px;
+      color: var(--brand);
+    }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+    /* ── Two-col layout ── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <h1>HTMLEditor</h1>
+  <p>Editor WYSIWYG + HTML inline. Sin dependencias. Listo para producción.</p>
+  <div class="hero-badges">
+    <span class="badge">v0.1.0</span>
+    <span class="badge">TypeScript</span>
+    <span class="badge">UMD + ESM</span>
+    <span class="badge">MIT</span>
+    <span class="badge">0 dependencias runtime</span>
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showSection('demo')">Demo</button>
+  <button class="nav-tab" onclick="showSection('toolbar')">Toolbar mínima</button>
+  <button class="nav-tab" onclick="showSection('api')">API &amp; Métodos</button>
+  <button class="nav-tab" onclick="showSection('integration')">Integración</button>
+</div>
+
+<!-- Content -->
+<div class="content">
+
+  <!-- ══ DEMO: Editor completo ══════════════════════════════════════════════ -->
+  <div id="section-demo" class="section active">
+    <p class="section-title">Editor completo</p>
+    <p class="section-desc">
+      Todos los componentes activos: tipografías, bloques de código con color, emojis, tablas, imágenes, archivos adjuntos y más.
+    </p>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Editor</div>
+      <div id="editor-full"></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="getHTML()">Obtener HTML</button>
+        <button class="btn" onclick="loadSample()">Cargar contenido de ejemplo</button>
+        <button class="btn" onclick="clearEditor()">Limpiar</button>
+        <button class="btn" onclick="cycleMode()">Cambiar modo ↻</button>
+      </div>
+
+      <p class="output-label">onChange — HTML generado:</p>
+      <div class="output" id="output-full">— escribe algo para ver el HTML aquí —</div>
+    </div>
+  </div>
+
+  <!-- ══ TOOLBAR MÍNIMA ═════════════════════════════════════════════════════ -->
+  <div id="section-toolbar" class="section">
+    <p class="section-title">Toolbar personalizada</p>
+    <p class="section-desc">
+      Puedes componer la toolbar con solo los botones que necesita tu caso de uso.
+    </p>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-label"><span class="card-label-dot"></span>Solo texto</div>
+        <div id="editor-text"></div>
+        <p class="output-label">onSave (Ctrl+S):</p>
+        <div class="output" id="output-text">— presiona Ctrl+S —</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label"><span class="card-label-dot"></span>Código + tablas</div>
+        <div id="editor-code"></div>
+        <p class="output-label">onChange:</p>
+        <div class="output" id="output-code">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Elementos de la toolbar</div>
+      <div class="toolbar-grid">
+        <div class="toolbar-item"><b>B</b> <code>'bold'</code></div>
+        <div class="toolbar-item"><i>I</i> <code>'italic'</code></div>
+        <div class="toolbar-item"><u>U</u> <code>'underline'</code></div>
+        <div class="toolbar-item">S̶ <code>'strikethrough'</code></div>
+        <div class="toolbar-item">H1 <code>'h1'</code></div>
+        <div class="toolbar-item">H2 <code>'h2'</code></div>
+        <div class="toolbar-item">H3 <code>'h3'</code></div>
+        <div class="toolbar-item">P <code>'paragraph'</code></div>
+        <div class="toolbar-item">❝ <code>'blockquote'</code></div>
+        <div class="toolbar-item">• Lista <code>'ul'</code></div>
+        <div class="toolbar-item">1. Lista <code>'ol'</code></div>
+        <div class="toolbar-item">🔗 <code>'link'</code></div>
+        <div class="toolbar-item">🖼 <code>'image'</code></div>
+        <div class="toolbar-item">&lt;/&gt; <code>'code'</code></div>
+        <div class="toolbar-item">{ } <code>'codeblock'</code></div>
+        <div class="toolbar-item">⊞ <code>'table'</code></div>
+        <div class="toolbar-item">— <code>'hr'</code></div>
+        <div class="toolbar-item">Aa <code>'fontfamily'</code></div>
+        <div class="toolbar-item">😊 <code>'emoji'</code></div>
+        <div class="toolbar-item">📎 <code>'attachment'</code></div>
+        <div class="toolbar-item">| <code>'|'</code> separador</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ API ════════════════════════════════════════════════════════════════ -->
+  <div id="section-api" class="section">
+    <p class="section-title">API &amp; Métodos</p>
+    <p class="section-desc">Referencia completa de métodos, callbacks y eventos.</p>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Métodos de instancia</div>
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Método</th>
+            <th>Retorna</th>
+            <th>Descripción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>getHTML()</code></td>
+            <td><span class="tag tag-method">string</span></td>
+            <td>Devuelve el HTML actual del editor.</td>
+          </tr>
+          <tr>
+            <td><code>setHTML(html)</code></td>
+            <td><span class="tag tag-method">void</span></td>
+            <td>Reemplaza el contenido del editor.</td>
+          </tr>
+          <tr>
+            <td><code>setMode(mode)</code></td>
+            <td><span class="tag tag-method">void</span></td>
+            <td>Cambia el modo: <code>'visual'</code> | <code>'code'</code> | <code>'preview'</code></td>
+          </tr>
+          <tr>
+            <td><code>getMode()</code></td>
+            <td><span class="tag tag-method">string</span></td>
+            <td>Devuelve el modo activo.</td>
+          </tr>
+          <tr>
+            <td><code>focus()</code></td>
+            <td><span class="tag tag-method">void</span></td>
+            <td>Pone el foco en el área editable.</td>
+          </tr>
+          <tr>
+            <td><code>destroy()</code></td>
+            <td><span class="tag tag-method">void</span></td>
+            <td>Desmonta el editor y libera todos los listeners.</td>
+          </tr>
+          <tr>
+            <td><code>on(event, fn)</code></td>
+            <td><span class="tag tag-event">void</span></td>
+            <td>Suscribe al evento <code>'change'</code> o <code>'save'</code>.</td>
+          </tr>
+          <tr>
+            <td><code>off(event, fn)</code></td>
+            <td><span class="tag tag-event">void</span></td>
+            <td>Desuscribe un handler.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Opciones del constructor</div>
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>Opción</th>
+            <th>Tipo</th>
+            <th>Descripción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>content</code></td>
+            <td><span class="tag tag-method">string</span></td>
+            <td>HTML inicial del editor.</td>
+          </tr>
+          <tr>
+            <td><code>mode</code></td>
+            <td><span class="tag tag-method">string</span></td>
+            <td>Modo inicial: <code>'visual'</code> (default) | <code>'code'</code> | <code>'preview'</code></td>
+          </tr>
+          <tr>
+            <td><code>toolbar</code></td>
+            <td><span class="tag tag-method">string[]</span></td>
+            <td>Items de la toolbar. Usa <code>'|'</code> para separadores.</td>
+          </tr>
+          <tr>
+            <td><code>placeholder</code></td>
+            <td><span class="tag tag-method">string</span></td>
+            <td>Texto de placeholder cuando el editor está vacío.</td>
+          </tr>
+          <tr>
+            <td><code>onChange</code></td>
+            <td><span class="tag tag-cb">callback</span></td>
+            <td>Se dispara en cada cambio. Recibe el HTML actual.</td>
+          </tr>
+          <tr>
+            <td><code>onSave</code></td>
+            <td><span class="tag tag-cb">callback</span></td>
+            <td>Se dispara con Ctrl+S. Recibe el HTML actual.</td>
+          </tr>
+          <tr>
+            <td><code>onReady</code></td>
+            <td><span class="tag tag-cb">callback</span></td>
+            <td>Se dispara cuando el editor está listo. Recibe la instancia.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Prueba en vivo — Métodos</div>
+      <div id="editor-api"></div>
+      <div class="actions">
+        <button class="btn" onclick="apiGetHTML()">getHTML()</button>
+        <button class="btn" onclick="apiSetHTML()">setHTML()</button>
+        <button class="btn" onclick="apiSetModeCode()">setMode('code')</button>
+        <button class="btn" onclick="apiSetModeVisual()">setMode('visual')</button>
+        <button class="btn" onclick="apiSetModePreview()">setMode('preview')</button>
+        <button class="btn btn-danger" onclick="apiDestroy()">destroy()</button>
+        <button class="btn btn-primary" onclick="apiReinit()">Reiniciar</button>
+      </div>
+      <p class="output-label">Resultado:</p>
+      <div class="output" id="output-api">—</div>
+    </div>
+  </div>
+
+  <!-- ══ INTEGRACIÓN ════════════════════════════════════════════════════════ -->
+  <div id="section-integration" class="section">
+    <p class="section-title">Integración en proyectos</p>
+    <p class="section-desc">Ejemplos de uso con script tag, ES Modules, Angular y Vue.</p>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Script tag — UMD</div>
+      <pre class="code-block">&lt;link rel="stylesheet" href="htmleditor.css" /&gt;
+&lt;script src="htmleditor.js"&gt;&lt;/script&gt;
+
+&lt;div id="editor"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+  <span class="cm">// UMD expone window.HTMLEditor</span>
+  <span class="kw">const</span> { HTMLEditor } = window.HTMLEditor
+
+  <span class="kw">const</span> editor = <span class="kw">new</span> <span class="fn">HTMLEditor</span>(<span class="st">'#editor'</span>, {
+    content: <span class="st">'&lt;p&gt;Hola mundo&lt;/p&gt;'</span>,
+    toolbar: [<span class="st">'bold'</span>, <span class="st">'italic'</span>, <span class="st">'|'</span>, <span class="st">'h1'</span>, <span class="st">'h2'</span>, <span class="st">'|'</span>, <span class="st">'link'</span>, <span class="st">'image'</span>],
+    <span class="fn">onChange</span>(html) { console.<span class="fn">log</span>(html) },
+    <span class="fn">onSave</span>(html)   { <span class="cm">/* guardar en servidor */</span> },
+  })
+&lt;/script&gt;</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>ES Module</div>
+      <pre class="code-block"><span class="kw">import</span> { HTMLEditor } <span class="kw">from</span> <span class="st">'./htmleditor.esm.js'</span>
+<span class="kw">import</span> <span class="st">'./htmleditor.css'</span>
+
+<span class="cm">// O si está publicado en npm:</span>
+<span class="kw">import</span> { HTMLEditor } <span class="kw">from</span> <span class="st">'@htmleditor/core'</span>
+
+<span class="kw">const</span> editor = <span class="kw">new</span> <span class="fn">HTMLEditor</span>(<span class="st">'#editor'</span>, {
+  content: <span class="st">'&lt;p&gt;Hola&lt;/p&gt;'</span>,
+  <span class="fn">onChange</span>: (html) =&gt; console.<span class="fn">log</span>(html),
+})
+
+<span class="cm">// Métodos disponibles</span>
+editor.<span class="fn">getHTML</span>()          <span class="cm">// → string con el HTML</span>
+editor.<span class="fn">setHTML</span>(<span class="st">'...'</span>)     <span class="cm">// carga nuevo contenido</span>
+editor.<span class="fn">setMode</span>(<span class="st">'code'</span>)   <span class="cm">// 'visual' | 'code' | 'preview'</span>
+editor.<span class="fn">focus</span>()
+editor.<span class="fn">destroy</span>()
+
+<span class="cm">// Eventos programáticos</span>
+editor.<span class="fn">on</span>(<span class="st">'change'</span>, (html) =&gt; console.<span class="fn">log</span>(html))
+editor.<span class="fn">on</span>(<span class="st">'save'</span>,   (html) =&gt; <span class="fn">saveToServer</span>(html))
+editor.<span class="fn">off</span>(<span class="st">'change'</span>, handler)</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Angular</div>
+      <pre class="code-block"><span class="cm">// angular.json → styles</span>
+<span class="st">"node_modules/@htmleditor/core/dist/htmleditor.css"</span>
+
+<span class="cm">// editor.component.ts</span>
+<span class="kw">import</span> { Component, AfterViewInit, OnDestroy } <span class="kw">from</span> <span class="st">'@angular/core'</span>
+<span class="kw">import</span> { HTMLEditor } <span class="kw">from</span> <span class="st">'@htmleditor/core'</span>
+
+<span class="fn">@Component</span>({
+  selector: <span class="st">'app-editor'</span>,
+  template: <span class="st">'&lt;div id="he-container"&gt;&lt;/div&gt;'</span>,
+})
+<span class="kw">export class</span> <span class="ty">EditorComponent</span> <span class="kw">implements</span> <span class="ty">AfterViewInit</span>, <span class="ty">OnDestroy</span> {
+  <span class="kw">private</span> editor!: <span class="ty">HTMLEditor</span>
+
+  <span class="fn">ngAfterViewInit</span>() {
+    <span class="kw">this</span>.editor = <span class="kw">new</span> <span class="fn">HTMLEditor</span>(<span class="st">'#he-container'</span>, {
+      toolbar: [<span class="st">'bold'</span>, <span class="st">'italic'</span>, <span class="st">'|'</span>, <span class="st">'h1'</span>, <span class="st">'h2'</span>, <span class="st">'|'</span>, <span class="st">'link'</span>, <span class="st">'image'</span>],
+      <span class="fn">onChange</span>: (html) =&gt; <span class="kw">this</span>.<span class="fn">onContentChange</span>(html),
+    })
+  }
+
+  <span class="fn">ngOnDestroy</span>() { <span class="kw">this</span>.editor.<span class="fn">destroy</span>() }
+
+  <span class="fn">getContent</span>(): <span class="ty">string</span> { <span class="kw">return this</span>.editor.<span class="fn">getHTML</span>() }
+  <span class="fn">setContent</span>(html: <span class="ty">string</span>) { <span class="kw">this</span>.editor.<span class="fn">setHTML</span>(html) }
+  <span class="kw">private</span> <span class="fn">onContentChange</span>(html: <span class="ty">string</span>) { <span class="cm">/* emitir a formulario padre */</span> }
+}</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Vue 3</div>
+      <pre class="code-block"><span class="kw">import</span> { onMounted, onUnmounted, ref } <span class="kw">from</span> <span class="st">'vue'</span>
+<span class="kw">import</span> { HTMLEditor } <span class="kw">from</span> <span class="st">'@htmleditor/core'</span>
+<span class="kw">import</span> <span class="st">'@htmleditor/core/dist/htmleditor.css'</span>
+
+<span class="kw">const</span> html = <span class="fn">ref</span>(<span class="st">''</span>)
+<span class="kw">let</span> editor: <span class="ty">HTMLEditor</span>
+
+<span class="fn">onMounted</span>(() =&gt; {
+  editor = <span class="kw">new</span> <span class="fn">HTMLEditor</span>(<span class="st">'#editor'</span>, {
+    <span class="fn">onChange</span>: (h) =&gt; { html.value = h },
+  })
+})
+
+<span class="fn">onUnmounted</span>(() =&gt; editor.<span class="fn">destroy</span>())</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Instalación</div>
+      <pre class="code-block"><span class="cm"># Desde npm (cuando esté publicado)</span>
+npm install @htmleditor/core
+
+<span class="cm"># Instalación local durante desarrollo</span>
+npm install /ruta/al/proyecto/htmleditor
+
+<span class="cm"># Build manual</span>
+cd htmleditor
+npm install
+npm run build   <span class="cm"># genera dist/</span></pre>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- UMD -->
+<script src="../dist/htmleditor.js"></script>
+<script>
+  // ── Resolve class (UMD exposes window.HTMLEditor as module object) ──────
+  const HE = window.HTMLEditor.HTMLEditor || window.HTMLEditor.default
+
+  // ── Shared sample content ───────────────────────────────────────────────
+  const SAMPLE_HTML = `<h2>HTMLEditor — características</h2>
+<p>Este es un editor WYSIWYG de <strong>código abierto</strong>, sin dependencias runtime, distribuible como <em>UMD</em> o <em>ESM</em>.</p>
+<h3>Formatos de texto</h3>
+<ul>
+  <li>Negrita, cursiva, subrayado, tachado</li>
+  <li>Encabezados H1, H2, H3</li>
+  <li>Listas ordenadas y sin orden</li>
+  <li>Citas y separadores horizontales</li>
+</ul>
+<h3>Código inline y bloques</h3>
+<p>Puedes escribir código inline como <code>const x = 42</code> o insertar bloques con color de fondo personalizado.</p>
+<blockquote>Cambia al modo <strong>Código</strong> para editar el HTML directo, o a <strong>Preview</strong> para ver el resultado final.</blockquote>`
+
+  // ══ Editor completo ═════════════════════════════════════════════════════
+  const editorFull = new HE('#editor-full', {
+    content: SAMPLE_HTML,
+    mode: 'visual',
+    toolbar: [
+      'bold', 'italic', 'underline', 'strikethrough', '|',
+      'h1', 'h2', 'h3', 'paragraph', '|',
+      'ul', 'ol', 'blockquote', '|',
+      'link', 'image', 'code', 'codeblock', '|',
+      'table', 'hr', '|',
+      'fontfamily', 'emoji', 'attachment',
+    ],
+    placeholder: 'Empieza a escribir...',
+    onChange(html) {
+      document.getElementById('output-full').textContent = html
+    },
+    onSave(html) {
+      console.log('[onSave]', html)
+    },
+  })
+
+  const _modes = ['visual', 'code', 'preview']
+  let _modeIdx = 0
+
+  function getHTML() {
+    document.getElementById('output-full').textContent = editorFull.getHTML()
+  }
+  function loadSample() {
+    editorFull.setHTML(SAMPLE_HTML)
+  }
+  function clearEditor() {
+    editorFull.setHTML('<p><br></p>')
+    document.getElementById('output-full').textContent = '—'
+  }
+  function cycleMode() {
+    _modeIdx = (_modeIdx + 1) % _modes.length
+    editorFull.setMode(_modes[_modeIdx])
+  }
+
+  // ══ Editor texto simple ══════════════════════════════════════════════════
+  const editorText = new HE('#editor-text', {
+    content: '<p>Editor minimalista para texto enriquecido básico. Presiona <strong>Ctrl+S</strong> para guardar.</p>',
+    toolbar: ['bold', 'italic', 'underline', '|', 'ul', 'ol'],
+    placeholder: 'Escribe aquí...',
+    onSave(html) {
+      document.getElementById('output-text').textContent = '[onSave] ' + html
+    },
+  })
+
+  // ══ Editor código + tablas ═══════════════════════════════════════════════
+  const editorCode = new HE('#editor-code', {
+    content: '<p>Editor para documentación técnica.</p>',
+    toolbar: ['bold', 'italic', '|', 'code', 'codeblock', '|', 'table', '|', 'link'],
+    placeholder: 'Escribe documentación técnica...',
+    onChange(html) {
+      document.getElementById('output-code').textContent = html
+    },
+  })
+
+  // ══ Editor API demo ═════════════════════════════════════════════════════
+  let editorApi = null
+
+  function initApiEditor() {
+    editorApi = new HE('#editor-api', {
+      content: '<p>Usa los botones de abajo para probar los métodos de la API en tiempo real.</p>',
+      toolbar: ['bold', 'italic', '|', 'h1', 'h2'],
+      onReady(instance) {
+        document.getElementById('output-api').textContent = '[onReady] Editor listo. Modo: ' + instance.getMode()
+      },
+    })
+  }
+  initApiEditor()
+
+  function apiGetHTML() {
+    document.getElementById('output-api').textContent = '[getHTML()] ' + editorApi.getHTML()
+  }
+  function apiSetHTML() {
+    editorApi.setHTML('<h2>Contenido cargado via <code>setHTML()</code></h2><p>El método <strong>setHTML</strong> reemplaza el contenido completo del editor.</p>')
+    document.getElementById('output-api').textContent = '[setHTML()] Contenido actualizado.'
+  }
+  function apiSetModeCode()    { editorApi.setMode('code');    document.getElementById('output-api').textContent = '[setMode("code")]' }
+  function apiSetModeVisual()  { editorApi.setMode('visual');  document.getElementById('output-api').textContent = '[setMode("visual")]' }
+  function apiSetModePreview() { editorApi.setMode('preview'); document.getElementById('output-api').textContent = '[setMode("preview")]' }
+
+  function apiDestroy() {
+    if (!editorApi) { document.getElementById('output-api').textContent = 'Ya fue destruido. Usa Reiniciar.'; return }
+    editorApi.destroy()
+    editorApi = null
+    document.getElementById('output-api').textContent = '[destroy()] Editor desmontado. El DOM y los listeners fueron liberados.'
+  }
+  function apiReinit() {
+    if (editorApi) { apiDestroy() }
+    // El div queda vacío después de destroy(), lo recreamos
+    document.getElementById('editor-api').innerHTML = ''
+    initApiEditor()
+    document.getElementById('output-api').textContent = '[reinit] Nuevo editor creado.'
+  }
+
+  // ══ Tabs ════════════════════════════════════════════════════════════════
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'))
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'))
+    document.getElementById('section-' + id).classList.add('active')
+    event.currentTarget.classList.add('active')
+  }
+</script>
+</body>
+</html>
