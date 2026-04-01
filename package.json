@@ -1,6 +1,6 @@
 {
   "name": "@htmleditor/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lightweight inline HTML editor — WYSIWYG + code view. Zero runtime dependencies.",
   "main": "dist/htmleditor.js",
   "module": "dist/htmleditor.esm.js",
