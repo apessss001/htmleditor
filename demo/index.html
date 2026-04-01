@@ -3,22 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTMLEditor — Demo &amp; Documentación</title>
+  <title>HTMLEditor v0.2.0 — Demo & Documentación</title>
   <link rel="stylesheet" href="../dist/htmleditor.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; }
 
     :root {
-      --brand: #2563eb;
-      --brand-dark: #1d4ed8;
-      --bg: #f9fafb;
-      --surface: #fff;
-      --border: #e5e7eb;
-      --text: #111827;
-      --muted: #6b7280;
-      --code-bg: #0f172a;
-      --code-text: #94a3b8;
-      --radius: 8px;
+      --brand:       #2563eb;
+      --brand-dark:  #1d4ed8;
+      --brand-light: #eff6ff;
+      --bg:          #f8fafc;
+      --surface:     #ffffff;
+      --border:      #e2e8f0;
+      --text:        #0f172a;
+      --muted:       #64748b;
+      --code-bg:     #0f172a;
+      --code-text:   #94a3b8;
+      --radius:      10px;
+      --radius-sm:   6px;
     }
 
     body {
@@ -26,26 +28,50 @@
       background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 0;
     }
 
-    /* ── Hero ── */
+    /* ── Hero ─────────────────────────────────────────────────────────────── */
     .hero {
-      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #2563eb 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
       color: #fff;
-      padding: 56px 24px 48px;
+      padding: 64px 24px 56px;
       text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(37,99,235,.35) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 16px;
     }
     .hero h1 {
-      font-size: 2.5rem;
+      font-size: clamp(2rem, 5vw, 3rem);
       font-weight: 800;
-      margin: 0 0 12px;
-      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+      letter-spacing: -.03em;
+      line-height: 1.1;
     }
+    .hero h1 span { color: #93c5fd; }
     .hero p {
       font-size: 1.1rem;
-      opacity: .85;
-      margin: 0 0 24px;
+      opacity: .8;
+      margin: 0 0 28px;
+      max-width: 520px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
     }
     .hero-badges {
       display: flex;
@@ -54,17 +80,26 @@
       flex-wrap: wrap;
     }
     .badge {
-      display: inline-block;
-      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      background: rgba(255,255,255,.15);
-      border: 1px solid rgba(255,255,255,.25);
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.2);
       color: #fff;
+      backdrop-filter: blur(4px);
+    }
+    .badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      flex-shrink: 0;
     }
 
-    /* ── Nav tabs ── */
+    /* ── Nav ──────────────────────────────────────────────────────────────── */
     .nav-tabs {
       position: sticky;
       top: 0;
@@ -72,13 +107,15 @@
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
-      gap: 0;
       overflow-x: auto;
-      padding: 0 24px;
+      padding: 0 20px;
+      scrollbar-width: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
     }
+    .nav-tabs::-webkit-scrollbar { display: none; }
     .nav-tab {
-      padding: 14px 20px;
-      font-size: 14px;
+      padding: 14px 18px;
+      font-size: 13.5px;
       font-weight: 500;
       color: var(--muted);
       cursor: pointer;
@@ -87,263 +124,416 @@
       border-bottom: 2px solid transparent;
       white-space: nowrap;
       transition: color .15s, border-color .15s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
     .nav-tab:hover { color: var(--brand); }
-    .nav-tab.active {
-      color: var(--brand);
-      border-bottom-color: var(--brand);
-    }
+    .nav-tab.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
+    .nav-tab svg { width: 15px; height: 15px; stroke: currentColor; fill: none;
+                   stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-    /* ── Content ── */
-    .content { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
-
+    /* ── Layout ───────────────────────────────────────────────────────────── */
+    .content { max-width: 920px; margin: 0 auto; padding: 40px 24px 100px; }
     .section { display: none; }
     .section.active { display: block; }
 
-    .section-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin: 0 0 6px;
-    }
-    .section-desc {
-      color: var(--muted);
-      font-size: 14px;
-      margin: 0 0 20px;
-    }
+    .section-header { margin-bottom: 28px; }
+    .section-title { font-size: 1.3rem; font-weight: 700; margin: 0 0 6px; letter-spacing: -.01em; }
+    .section-desc  { color: var(--muted); font-size: 14px; margin: 0; line-height: 1.6; }
 
+    /* ── Cards ────────────────────────────────────────────────────────────── */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 24px;
-      margin-bottom: 32px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.05);
     }
-
-    .card-label {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      color: var(--muted);
-      margin-bottom: 12px;
+    .card-header {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .card-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
     .card-label-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px; height: 7px;
       border-radius: 50%;
       background: var(--brand);
-      display: inline-block;
     }
+    .card-label-green .card-label-dot { background: #10b981; }
+    .card-label-purple .card-label-dot { background: #8b5cf6; }
 
-    /* ── Code blocks ── */
+    /* ── Code blocks ──────────────────────────────────────────────────────── */
     .code-block {
       background: var(--code-bg);
       color: var(--code-text);
-      border-radius: var(--radius);
+      border-radius: var(--radius-sm);
       padding: 18px 20px;
       font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
-      font-size: 13px;
-      line-height: 1.65;
+      font-size: 12.5px;
+      line-height: 1.7;
       overflow-x: auto;
       margin: 0;
       white-space: pre;
+      border: 1px solid #1e293b;
     }
-    .code-block .kw { color: #c084fc; }
-    .code-block .fn { color: #60a5fa; }
-    .code-block .st { color: #34d399; }
-    .code-block .cm { color: #475569; font-style: italic; }
-    .code-block .ty { color: #f59e0b; }
+    .code-block .kw  { color: #c084fc; }
+    .code-block .fn  { color: #60a5fa; }
+    .code-block .st  { color: #34d399; }
+    .code-block .cm  { color: #475569; font-style: italic; }
+    .code-block .ty  { color: #f59e0b; }
+    .code-block .nu  { color: #fb923c; }
+    .code-block .at  { color: #f472b6; }
 
-    /* ── Actions ── */
-    .actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px;
-      flex-wrap: wrap;
-    }
+    /* ── Buttons ──────────────────────────────────────────────────────────── */
+    .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
     .btn {
-      padding: 7px 16px;
-      border-radius: 6px;
+      padding: 7px 15px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface);
       cursor: pointer;
       font-size: 13px;
       font-weight: 500;
       color: var(--text);
-      transition: all .15s;
+      transition: all .13s;
+      white-space: nowrap;
     }
-    .btn:hover { background: #eff6ff; border-color: var(--brand); color: var(--brand); }
-    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn:hover { background: var(--brand-light); border-color: #bfdbfe; color: var(--brand); }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
     .btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }
-    .btn-danger { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
-    .btn-danger:hover { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .btn-danger  { background: #fff1f2; border-color: #fecdd3; color: #e11d48; }
+    .btn-danger:hover { background: #e11d48; border-color: #e11d48; color: #fff; }
 
-    /* ── Output ── */
+    /* ── Output ───────────────────────────────────────────────────────────── */
     .output-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .05em;
-      color: var(--muted);
-      margin: 16px 0 6px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--muted); margin: 16px 0 6px;
     }
     .output {
       background: var(--code-bg);
       color: var(--code-text);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       padding: 12px 16px;
       font-family: 'Fira Code', Consolas, monospace;
       font-size: 12px;
       white-space: pre-wrap;
       word-break: break-all;
       min-height: 40px;
-      max-height: 180px;
+      max-height: 200px;
       overflow-y: auto;
+      border: 1px solid #1e293b;
     }
 
-    /* ── API table ── */
-    .api-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      margin-bottom: 24px;
-    }
+    /* ── API table ────────────────────────────────────────────────────────── */
+    .api-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 4px; }
     .api-table th {
       background: var(--bg);
       padding: 8px 12px;
       text-align: left;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: .05em;
+      letter-spacing: .06em;
       color: var(--muted);
       border-bottom: 1px solid var(--border);
     }
-    .api-table td {
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
+    .api-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
     .api-table tr:last-child td { border-bottom: none; }
     .api-table code {
-      background: #eff6ff;
+      background: var(--brand-light);
       color: var(--brand);
       padding: 2px 6px;
       border-radius: 4px;
       font-family: 'Fira Code', Consolas, monospace;
-      font-size: 12px;
+      font-size: 11.5px;
     }
     .tag {
       display: inline-block;
-      padding: 1px 7px;
+      padding: 2px 8px;
       border-radius: 4px;
       font-size: 11px;
       font-weight: 600;
+      white-space: nowrap;
     }
-    .tag-method { background: #eff6ff; color: var(--brand); }
-    .tag-event  { background: #fef3c7; color: #92400e; }
-    .tag-cb     { background: #f0fdf4; color: #166534; }
+    .tag-method  { background: var(--brand-light); color: var(--brand); }
+    .tag-event   { background: #fef3c7; color: #92400e; }
+    .tag-cb      { background: #f0fdf4; color: #166534; }
+    .tag-void    { background: #f1f5f9; color: var(--muted); }
 
-    /* ── Toolbar items grid ── */
+    /* ── Toolbar items grid ───────────────────────────────────────────────── */
     .toolbar-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
       gap: 8px;
-      margin-bottom: 16px;
     }
     .toolbar-item {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
+      gap: 10px;
+      padding: 9px 12px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       font-size: 13px;
+    }
+    .toolbar-item svg {
+      width: 15px; height: 15px;
+      stroke: var(--brand); fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
     }
     .toolbar-item code {
       font-family: 'Fira Code', Consolas, monospace;
       font-size: 11px;
       color: var(--brand);
+      background: var(--brand-light);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+    .toolbar-item .ti-sep {
+      font-size: 18px;
+      color: var(--muted);
+      line-height: 1;
     }
 
-    /* ── Divider ── */
+    /* ── Theming demo ─────────────────────────────────────────────────────── */
+    .theme-swatches { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .theme-swatch {
+      width: 40px; height: 40px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform .12s, box-shadow .12s;
+    }
+    .theme-swatch:hover, .theme-swatch.active {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 3px rgba(0,0,0,.15);
+    }
+    .theme-swatch.active { border-color: var(--text); }
+
+    /* ── CSS vars reference ───────────────────────────────────────────────── */
+    .vars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+    }
+    .var-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+    }
+    .var-swatch {
+      width: 22px; height: 22px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .var-item code {
+      font-family: 'Fira Code', Consolas, monospace;
+      font-size: 11px;
+      color: var(--brand);
+    }
+
+    /* ── Divider ──────────────────────────────────────────────────────────── */
     .divider { height: 1px; background: var(--border); margin: 28px 0; }
 
-    /* ── Two-col layout ── */
+    /* ── Two-col ──────────────────────────────────────────────────────────── */
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+    @media (max-width: 680px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ── Feature pills ────────────────────────────────────────────────────── */
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .feature-icon {
+      width: 32px; height: 32px;
+      background: var(--brand-light);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .feature-icon svg {
+      width: 16px; height: 16px;
+      stroke: var(--brand); fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .feature-text strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .feature-text span   { font-size: 12px; color: var(--muted); line-height: 1.4; }
   </style>
 </head>
 <body>
 
-<!-- Hero -->
+<!-- ── Hero ──────────────────────────────────────────────────────────────── -->
 <div class="hero">
-  <h1>HTMLEditor</h1>
-  <p>Editor WYSIWYG + HTML inline. Sin dependencias. Listo para producción.</p>
-  <div class="hero-badges">
-    <span class="badge">v0.1.0</span>
-    <span class="badge">TypeScript</span>
-    <span class="badge">UMD + ESM</span>
-    <span class="badge">MIT</span>
-    <span class="badge">0 dependencias runtime</span>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Editor de HTML</div>
+    <h1>HTML<span>Editor</span></h1>
+    <p>Editor WYSIWYG + código HTML inline. Sin dependencias en runtime. Listo para producción.</p>
+    <div class="hero-badges">
+      <span class="badge"><span class="badge-dot"></span>v0.2.0</span>
+      <span class="badge">TypeScript</span>
+      <span class="badge">UMD + ESM</span>
+      <span class="badge">0 deps runtime</span>
+      <span class="badge">MIT</span>
+    </div>
   </div>
 </div>
 
-<!-- Nav -->
+<!-- ── Nav ───────────────────────────────────────────────────────────────── -->
 <div class="nav-tabs">
-  <button class="nav-tab active" onclick="showSection('demo')">Demo</button>
-  <button class="nav-tab" onclick="showSection('toolbar')">Toolbar mínima</button>
-  <button class="nav-tab" onclick="showSection('api')">API &amp; Métodos</button>
-  <button class="nav-tab" onclick="showSection('integration')">Integración</button>
+  <button class="nav-tab active" onclick="showSection('demo', this)">
+    <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+    Demo
+  </button>
+  <button class="nav-tab" onclick="showSection('toolbar', this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+    Toolbar
+  </button>
+  <button class="nav-tab" onclick="showSection('api', this)">
+    <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+    API
+  </button>
+  <button class="nav-tab" onclick="showSection('theming', this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20"/><path d="M12 12h10"/></svg>
+    Theming
+  </button>
+  <button class="nav-tab" onclick="showSection('integration', this)">
+    <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+    Integración
+  </button>
 </div>
 
-<!-- Content -->
+<!-- ── Content ───────────────────────────────────────────────────────────── -->
 <div class="content">
 
-  <!-- ══ DEMO: Editor completo ══════════════════════════════════════════════ -->
+  <!-- ══ DEMO ══════════════════════════════════════════════════════════════ -->
   <div id="section-demo" class="section active">
-    <p class="section-title">Editor completo</p>
-    <p class="section-desc">
-      Todos los componentes activos: tipografías, bloques de código con color, emojis, tablas, imágenes, archivos adjuntos y más.
-    </p>
+    <div class="section-header">
+      <p class="section-title">Editor completo</p>
+      <p class="section-desc">Toolbar con todos los componentes activos: tipografías, bloques de código, emojis, tablas, imágenes, archivos adjuntos y más. Usa los tabs <strong>Visual / Código / Preview</strong> en la barra del editor.</p>
+    </div>
 
     <div class="card">
-      <div class="card-label"><span class="card-label-dot"></span>Editor</div>
+      <div class="card-header">
+        <div class="card-label"><span class="card-label-dot"></span>Editor</div>
+      </div>
       <div id="editor-full"></div>
-
       <div class="actions">
         <button class="btn btn-primary" onclick="getHTML()">Obtener HTML</button>
-        <button class="btn" onclick="loadSample()">Cargar contenido de ejemplo</button>
+        <button class="btn" onclick="loadSample()">Cargar ejemplo</button>
         <button class="btn" onclick="clearEditor()">Limpiar</button>
         <button class="btn" onclick="cycleMode()">Cambiar modo ↻</button>
       </div>
-
-      <p class="output-label">onChange — HTML generado:</p>
+      <p class="output-label">onChange — HTML generado en tiempo real:</p>
       <div class="output" id="output-full">— escribe algo para ver el HTML aquí —</div>
+    </div>
+
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        </div>
+        <div class="feature-text">
+          <strong>3 modos de edición</strong>
+          <span>Visual WYSIWYG, HTML directo y Preview de resultado</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M8 10l-3 3 3 3"/><path d="M16 10l3 3-3 3"/></svg>
+        </div>
+        <div class="feature-text">
+          <strong>Bloques de código</strong>
+          <span>14 lenguajes, temas de color personalizables</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+        </div>
+        <div class="feature-text">
+          <strong>Tablas dinámicas</strong>
+          <span>Selector visual, agregar/eliminar filas y columnas</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="feature-text">
+          <strong>Sanitizador integrado</strong>
+          <span>Allowlist de tags/attrs, bloqueo de XSS y URLs peligrosas</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </div>
+        <div class="feature-text">
+          <strong>Adjuntos en base64</strong>
+          <span>PDF, XLS, PPT, DOCX — sin servidor de archivos</span>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        </div>
+        <div class="feature-text">
+          <strong>Selector de emojis</strong>
+          <span>Categorías, búsqueda y navegación por teclado</span>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- ══ TOOLBAR MÍNIMA ═════════════════════════════════════════════════════ -->
+  <!-- ══ TOOLBAR ═══════════════════════════════════════════════════════════ -->
   <div id="section-toolbar" class="section">
-    <p class="section-title">Toolbar personalizada</p>
-    <p class="section-desc">
-      Puedes componer la toolbar con solo los botones que necesita tu caso de uso.
-    </p>
+    <div class="section-header">
+      <p class="section-title">Toolbar personalizable</p>
+      <p class="section-desc">Compón la toolbar con exactamente los botones que necesitas. Pasa un array de <code style="background:var(--brand-light);color:var(--brand);padding:1px 5px;border-radius:3px;font-family:monospace">ToolbarItem</code> al constructor y usa <code style="background:var(--brand-light);color:var(--brand);padding:1px 5px;border-radius:3px;font-family:monospace">'|'</code> como separador visual.</p>
+    </div>
 
     <div class="two-col">
       <div class="card">
-        <div class="card-label"><span class="card-label-dot"></span>Solo texto</div>
+        <div class="card-label card-label-green"><span class="card-label-dot"></span>Solo texto</div>
         <div id="editor-text"></div>
-        <p class="output-label">onSave (Ctrl+S):</p>
+        <p class="output-label">onSave — presiona Ctrl+S:</p>
         <div class="output" id="output-text">— presiona Ctrl+S —</div>
       </div>
-
       <div class="card">
-        <div class="card-label"><span class="card-label-dot"></span>Código + tablas</div>
+        <div class="card-label card-label-purple"><span class="card-label-dot"></span>Documentación técnica</div>
         <div id="editor-code"></div>
         <p class="output-label">onChange:</p>
         <div class="output" id="output-code">—</div>
@@ -351,146 +541,154 @@
     </div>
 
     <div class="card">
-      <div class="card-label"><span class="card-label-dot"></span>Elementos de la toolbar</div>
+      <div class="card-header">
+        <div class="card-label"><span class="card-label-dot"></span>Todos los toolbar items disponibles</div>
+      </div>
       <div class="toolbar-grid">
-        <div class="toolbar-item"><b>B</b> <code>'bold'</code></div>
-        <div class="toolbar-item"><i>I</i> <code>'italic'</code></div>
-        <div class="toolbar-item"><u>U</u> <code>'underline'</code></div>
-        <div class="toolbar-item">S̶ <code>'strikethrough'</code></div>
-        <div class="toolbar-item">H1 <code>'h1'</code></div>
-        <div class="toolbar-item">H2 <code>'h2'</code></div>
-        <div class="toolbar-item">H3 <code>'h3'</code></div>
-        <div class="toolbar-item">P <code>'paragraph'</code></div>
-        <div class="toolbar-item">❝ <code>'blockquote'</code></div>
-        <div class="toolbar-item">• Lista <code>'ul'</code></div>
-        <div class="toolbar-item">1. Lista <code>'ol'</code></div>
-        <div class="toolbar-item">🔗 <code>'link'</code></div>
-        <div class="toolbar-item">🖼 <code>'image'</code></div>
-        <div class="toolbar-item">&lt;/&gt; <code>'code'</code></div>
-        <div class="toolbar-item">{ } <code>'codeblock'</code></div>
-        <div class="toolbar-item">⊞ <code>'table'</code></div>
-        <div class="toolbar-item">— <code>'hr'</code></div>
-        <div class="toolbar-item">Aa <code>'fontfamily'</code></div>
-        <div class="toolbar-item">😊 <code>'emoji'</code></div>
-        <div class="toolbar-item">📎 <code>'attachment'</code></div>
-        <div class="toolbar-item">| <code>'|'</code> separador</div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><path d="M6 4h8a4 4 0 0 1 0 8H6zm0 8h9a4 4 0 0 1 0 8H6z"/></svg>
+          <code>'bold'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
+          <code>'italic'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
+          <code>'underline'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
+          <code>'strikethrough'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><path d="M4 12h8M4 6v12"/><path d="M12 6v12"/><path d="M17 10l2-2v8"/></svg>
+          <code>'h1'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><path d="M4 12h8M4 6v12M12 6v12"/><path d="M15 10c0-1.1.9-2 2-2h1a2 2 0 0 1 2 2c0 .6-.3 1.1-.7 1.5L15 18h5"/></svg>
+          <code>'h2'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><path d="M4 12h8M4 6v12M12 6v12"/><path d="M15 8h4l-2 4c1.1 0 2 .9 2 2s-.9 2-2 2h-2"/></svg>
+          <code>'h3'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><path d="M13 4v16"/><path d="M17 4v16"/><path d="M7 4h7a4 4 0 0 1 0 8H7V4z"/></svg>
+          <code>'paragraph'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+          <code>'blockquote'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1.5" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.5" fill="currentColor" stroke="none"/></svg>
+          <code>'ul'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+          <code>'ol'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><polyline points="3 12 7 16 3 20"/><line x1="11" y1="12" x2="21" y2="12"/><line x1="11" y1="18" x2="21" y2="18"/></svg>
+          <code>'indent'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><polyline points="7 12 3 16 7 20"/><line x1="11" y1="12" x2="21" y2="12"/><line x1="11" y1="18" x2="21" y2="18"/></svg>
+          <code>'outdent'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <code>'link'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <code>'image'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/><line x1="15" y1="9" x2="15" y2="21"/></svg>
+          <code>'table'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><polyline points="8 8 3 12 8 16"/><polyline points="16 8 21 12 16 16"/></svg>
+          <code>'hr'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <code>'code'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M8 10l-3 3 3 3"/><path d="M16 10l3 3-3 3"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
+          <code>'codeblock'</code>
+        </div>
+        <div class="toolbar-item">
+          <span style="font-size:13px;font-weight:600;color:var(--muted)">Aa</span>
+          <code>'fontfamily'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          <code>'emoji'</code>
+        </div>
+        <div class="toolbar-item">
+          <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          <code>'attachment'</code>
+        </div>
+        <div class="toolbar-item">
+          <span class="ti-sep">|</span>
+          <code>'|'</code> separador
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ══ API ════════════════════════════════════════════════════════════════ -->
+  <!-- ══ API ═══════════════════════════════════════════════════════════════ -->
   <div id="section-api" class="section">
-    <p class="section-title">API &amp; Métodos</p>
-    <p class="section-desc">Referencia completa de métodos, callbacks y eventos.</p>
+    <div class="section-header">
+      <p class="section-title">API & Métodos</p>
+      <p class="section-desc">Referencia completa del constructor, métodos de instancia, opciones y eventos.</p>
+    </div>
 
     <div class="card">
-      <div class="card-label"><span class="card-label-dot"></span>Métodos de instancia</div>
-      <table class="api-table">
-        <thead>
-          <tr>
-            <th>Método</th>
-            <th>Retorna</th>
-            <th>Descripción</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>getHTML()</code></td>
-            <td><span class="tag tag-method">string</span></td>
-            <td>Devuelve el HTML actual del editor.</td>
-          </tr>
-          <tr>
-            <td><code>setHTML(html)</code></td>
-            <td><span class="tag tag-method">void</span></td>
-            <td>Reemplaza el contenido del editor.</td>
-          </tr>
-          <tr>
-            <td><code>setMode(mode)</code></td>
-            <td><span class="tag tag-method">void</span></td>
-            <td>Cambia el modo: <code>'visual'</code> | <code>'code'</code> | <code>'preview'</code></td>
-          </tr>
-          <tr>
-            <td><code>getMode()</code></td>
-            <td><span class="tag tag-method">string</span></td>
-            <td>Devuelve el modo activo.</td>
-          </tr>
-          <tr>
-            <td><code>focus()</code></td>
-            <td><span class="tag tag-method">void</span></td>
-            <td>Pone el foco en el área editable.</td>
-          </tr>
-          <tr>
-            <td><code>destroy()</code></td>
-            <td><span class="tag tag-method">void</span></td>
-            <td>Desmonta el editor y libera todos los listeners.</td>
-          </tr>
-          <tr>
-            <td><code>on(event, fn)</code></td>
-            <td><span class="tag tag-event">void</span></td>
-            <td>Suscribe al evento <code>'change'</code> o <code>'save'</code>.</td>
-          </tr>
-          <tr>
-            <td><code>off(event, fn)</code></td>
-            <td><span class="tag tag-event">void</span></td>
-            <td>Desuscribe un handler.</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="card-label"><span class="card-label-dot"></span>Constructor</div>
+      <pre class="code-block" style="margin-top:14px"><span class="kw">new</span> <span class="fn">HTMLEditor</span>(target: <span class="ty">string</span> | <span class="ty">HTMLElement</span>, options?: <span class="ty">HTMLEditorOptions</span>)</pre>
     </div>
 
     <div class="card">
       <div class="card-label"><span class="card-label-dot"></span>Opciones del constructor</div>
-      <table class="api-table">
-        <thead>
-          <tr>
-            <th>Opción</th>
-            <th>Tipo</th>
-            <th>Descripción</th>
-          </tr>
-        </thead>
+      <table class="api-table" style="margin-top:14px">
+        <thead><tr><th>Opción</th><th>Tipo</th><th>Default</th><th>Descripción</th></tr></thead>
         <tbody>
-          <tr>
-            <td><code>content</code></td>
-            <td><span class="tag tag-method">string</span></td>
-            <td>HTML inicial del editor.</td>
-          </tr>
-          <tr>
-            <td><code>mode</code></td>
-            <td><span class="tag tag-method">string</span></td>
-            <td>Modo inicial: <code>'visual'</code> (default) | <code>'code'</code> | <code>'preview'</code></td>
-          </tr>
-          <tr>
-            <td><code>toolbar</code></td>
-            <td><span class="tag tag-method">string[]</span></td>
-            <td>Items de la toolbar. Usa <code>'|'</code> para separadores.</td>
-          </tr>
-          <tr>
-            <td><code>placeholder</code></td>
-            <td><span class="tag tag-method">string</span></td>
-            <td>Texto de placeholder cuando el editor está vacío.</td>
-          </tr>
-          <tr>
-            <td><code>onChange</code></td>
-            <td><span class="tag tag-cb">callback</span></td>
-            <td>Se dispara en cada cambio. Recibe el HTML actual.</td>
-          </tr>
-          <tr>
-            <td><code>onSave</code></td>
-            <td><span class="tag tag-cb">callback</span></td>
-            <td>Se dispara con Ctrl+S. Recibe el HTML actual.</td>
-          </tr>
-          <tr>
-            <td><code>onReady</code></td>
-            <td><span class="tag tag-cb">callback</span></td>
-            <td>Se dispara cuando el editor está listo. Recibe la instancia.</td>
-          </tr>
+          <tr><td><code>content</code></td><td><span class="tag tag-method">string</span></td><td><code>''</code></td><td>HTML inicial del editor.</td></tr>
+          <tr><td><code>mode</code></td><td><span class="tag tag-method">string</span></td><td><code>'visual'</code></td><td>Modo inicial: <code>'visual'</code> | <code>'code'</code> | <code>'preview'</code></td></tr>
+          <tr><td><code>toolbar</code></td><td><span class="tag tag-method">string[]</span></td><td>full toolbar</td><td>Items a mostrar. Usa <code>'|'</code> como separador visual.</td></tr>
+          <tr><td><code>placeholder</code></td><td><span class="tag tag-method">string</span></td><td><code>'Empieza a escribir...'</code></td><td>Texto placeholder cuando el editor está vacío.</td></tr>
+          <tr><td><code>onChange</code></td><td><span class="tag tag-cb">callback</span></td><td>—</td><td>Se dispara en cada cambio. Recibe el HTML actual.</td></tr>
+          <tr><td><code>onSave</code></td><td><span class="tag tag-cb">callback</span></td><td>—</td><td>Se dispara con <strong>Ctrl+S</strong>. Recibe el HTML actual.</td></tr>
+          <tr><td><code>onReady</code></td><td><span class="tag tag-cb">callback</span></td><td>—</td><td>Se dispara al inicializar. Recibe la instancia del editor.</td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="card">
-      <div class="card-label"><span class="card-label-dot"></span>Prueba en vivo — Métodos</div>
-      <div id="editor-api"></div>
+      <div class="card-label"><span class="card-label-dot"></span>Métodos de instancia</div>
+      <table class="api-table" style="margin-top:14px">
+        <thead><tr><th>Método</th><th>Retorna</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td><code>getHTML()</code></td><td><span class="tag tag-method">string</span></td><td>Devuelve el HTML actual del editor.</td></tr>
+          <tr><td><code>setHTML(html)</code></td><td><span class="tag tag-void">void</span></td><td>Reemplaza el contenido completo del editor (sanitizado).</td></tr>
+          <tr><td><code>setMode(mode)</code></td><td><span class="tag tag-void">void</span></td><td>Cambia el modo: <code>'visual'</code> | <code>'code'</code> | <code>'preview'</code></td></tr>
+          <tr><td><code>getMode()</code></td><td><span class="tag tag-method">string</span></td><td>Devuelve el modo activo actualmente.</td></tr>
+          <tr><td><code>focus()</code></td><td><span class="tag tag-void">void</span></td><td>Pone el foco en el área editable.</td></tr>
+          <tr><td><code>destroy()</code></td><td><span class="tag tag-void">void</span></td><td>Desmonta el editor y libera todos los event listeners.</td></tr>
+          <tr><td><code>on(event, fn)</code></td><td><span class="tag tag-event">void</span></td><td>Suscribe al evento <code>'change'</code> | <code>'save'</code>.</td></tr>
+          <tr><td><code>off(event, fn)</code></td><td><span class="tag tag-event">void</span></td><td>Desuscribe un handler registrado con <code>on()</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-label card-label-green"><span class="card-label-dot"></span>Prueba en vivo</div>
+      <div id="editor-api" style="margin-top:14px"></div>
       <div class="actions">
         <button class="btn" onclick="apiGetHTML()">getHTML()</button>
         <button class="btn" onclick="apiSetHTML()">setHTML()</button>
@@ -505,48 +703,115 @@
     </div>
   </div>
 
-  <!-- ══ INTEGRACIÓN ════════════════════════════════════════════════════════ -->
-  <div id="section-integration" class="section">
-    <p class="section-title">Integración en proyectos</p>
-    <p class="section-desc">Ejemplos de uso con script tag, ES Modules, Angular y Vue.</p>
-
-    <div class="card">
-      <div class="card-label"><span class="card-label-dot"></span>Script tag — UMD</div>
-      <pre class="code-block">&lt;link rel="stylesheet" href="htmleditor.css" /&gt;
-&lt;script src="htmleditor.js"&gt;&lt;/script&gt;
-
-&lt;div id="editor"&gt;&lt;/div&gt;
-
-&lt;script&gt;
-  <span class="cm">// UMD expone window.HTMLEditor</span>
-  <span class="kw">const</span> { HTMLEditor } = window.HTMLEditor
-
-  <span class="kw">const</span> editor = <span class="kw">new</span> <span class="fn">HTMLEditor</span>(<span class="st">'#editor'</span>, {
-    content: <span class="st">'&lt;p&gt;Hola mundo&lt;/p&gt;'</span>,
-    toolbar: [<span class="st">'bold'</span>, <span class="st">'italic'</span>, <span class="st">'|'</span>, <span class="st">'h1'</span>, <span class="st">'h2'</span>, <span class="st">'|'</span>, <span class="st">'link'</span>, <span class="st">'image'</span>],
-    <span class="fn">onChange</span>(html) { console.<span class="fn">log</span>(html) },
-    <span class="fn">onSave</span>(html)   { <span class="cm">/* guardar en servidor */</span> },
-  })
-&lt;/script&gt;</pre>
+  <!-- ══ THEMING ═══════════════════════════════════════════════════════════ -->
+  <div id="section-theming" class="section">
+    <div class="section-header">
+      <p class="section-title">Theming</p>
+      <p class="section-desc">Personaliza la apariencia del editor sobreescribiendo las variables CSS en el selector del contenedor.</p>
     </div>
 
     <div class="card">
-      <div class="card-label"><span class="card-label-dot"></span>ES Module</div>
-      <pre class="code-block"><span class="kw">import</span> { HTMLEditor } <span class="kw">from</span> <span class="st">'./htmleditor.esm.js'</span>
-<span class="kw">import</span> <span class="st">'./htmleditor.css'</span>
+      <div class="card-label"><span class="card-label-dot"></span>Temas predefinidos — haz clic para aplicar</div>
+      <div class="theme-swatches" style="margin-top:14px">
+        <button class="theme-swatch active" style="background:#2563eb" title="Azul (default)"  onclick="applyTheme('blue', this)"></button>
+        <button class="theme-swatch"        style="background:#7c3aed" title="Violeta"          onclick="applyTheme('violet', this)"></button>
+        <button class="theme-swatch"        style="background:#059669" title="Esmeralda"        onclick="applyTheme('emerald', this)"></button>
+        <button class="theme-swatch"        style="background:#dc2626" title="Rojo"             onclick="applyTheme('red', this)"></button>
+        <button class="theme-swatch"        style="background:#ea580c" title="Naranja"          onclick="applyTheme('orange', this)"></button>
+        <button class="theme-swatch"        style="background:#0f172a" title="Oscuro"           onclick="applyTheme('dark', this)"></button>
+      </div>
+      <div id="editor-theme"></div>
+    </div>
 
-<span class="cm">// O si está publicado en npm:</span>
-<span class="kw">import</span> { HTMLEditor } <span class="kw">from</span> <span class="st">'@htmleditor/core'</span>
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Variables CSS disponibles</div>
+      <div class="vars-grid" style="margin-top:14px">
+        <div class="var-item"><div class="var-swatch" style="background:#2563eb"></div><div><code>--he-primary</code><br><span style="font-size:11px;color:var(--muted)">Color de acento principal</span></div></div>
+        <div class="var-item"><div class="var-swatch" style="background:#1d4ed8"></div><div><code>--he-primary-hover</code><br><span style="font-size:11px;color:var(--muted)">Hover del color primario</span></div></div>
+        <div class="var-item"><div class="var-swatch" style="background:#eff6ff"></div><div><code>--he-primary-light</code><br><span style="font-size:11px;color:var(--muted)">Fondo claro de acento</span></div></div>
+        <div class="var-item"><div class="var-swatch" style="background:#ffffff"></div><div><code>--he-bg</code><br><span style="font-size:11px;color:var(--muted)">Fondo del editor</span></div></div>
+        <div class="var-item"><div class="var-swatch" style="background:#f8fafc"></div><div><code>--he-bg-toolbar</code><br><span style="font-size:11px;color:var(--muted)">Fondo de la toolbar</span></div></div>
+        <div class="var-item"><div class="var-swatch" style="background:#e2e8f0"></div><div><code>--he-border</code><br><span style="font-size:11px;color:var(--muted)">Color de bordes</span></div></div>
+        <div class="var-item"><div class="var-swatch" style="background:#0f172a"></div><div><code>--he-text</code><br><span style="font-size:11px;color:var(--muted)">Texto principal</span></div></div>
+        <div class="var-item"><div class="var-swatch" style="background:#64748b"></div><div><code>--he-text-muted</code><br><span style="font-size:11px;color:var(--muted)">Texto secundario / íconos</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Código de ejemplo</div>
+      <pre class="code-block" style="margin-top:14px"><span class="cm">/* Tema violeta */</span>
+<span class="at">#mi-editor</span> {
+  <span class="at">--he-primary</span>:       <span class="st">#7c3aed</span>;
+  <span class="at">--he-primary-hover</span>: <span class="st">#6d28d9</span>;
+  <span class="at">--he-primary-light</span>: <span class="st">#f5f3ff</span>;
+  <span class="at">--he-bg-toolbar</span>:    <span class="st">#faf5ff</span>;
+}
+
+<span class="cm">/* Tema oscuro */</span>
+<span class="at">#mi-editor</span> {
+  <span class="at">--he-primary</span>:       <span class="st">#60a5fa</span>;
+  <span class="at">--he-primary-hover</span>: <span class="st">#93c5fd</span>;
+  <span class="at">--he-primary-light</span>: <span class="st">rgba(96,165,250,.12)</span>;
+  <span class="at">--he-bg</span>:            <span class="st">#1e293b</span>;
+  <span class="at">--he-bg-toolbar</span>:    <span class="st">#0f172a</span>;
+  <span class="at">--he-border</span>:        <span class="st">#334155</span>;
+  <span class="at">--he-text</span>:          <span class="st">#f1f5f9</span>;
+  <span class="at">--he-text-muted</span>:    <span class="st">#94a3b8</span>;
+}</pre>
+    </div>
+  </div>
+
+  <!-- ══ INTEGRACIÓN ═══════════════════════════════════════════════════════ -->
+  <div id="section-integration" class="section">
+    <div class="section-header">
+      <p class="section-title">Integración en proyectos</p>
+      <p class="section-desc">Ejemplos para script tag UMD, ES Modules, Angular, Vue 3 y Spring Boot + Thymeleaf.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Instalación</div>
+      <pre class="code-block" style="margin-top:14px"><span class="cm"># npm</span>
+npm install @htmleditor/core
+
+<span class="cm"># o con pnpm / yarn</span>
+pnpm add @htmleditor/core
+yarn add @htmleditor/core</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>Script tag — UMD</div>
+      <pre class="code-block" style="margin-top:14px">&lt;<span class="kw">link</span> <span class="at">rel</span>=<span class="st">"stylesheet"</span> <span class="at">href</span>=<span class="st">"htmleditor.css"</span> /&gt;
+&lt;<span class="kw">script</span> <span class="at">src</span>=<span class="st">"htmleditor.js"</span>&gt;&lt;/<span class="kw">script</span>&gt;
+
+&lt;<span class="kw">div</span> <span class="at">id</span>=<span class="st">"editor"</span>&gt;&lt;/<span class="kw">div</span>&gt;
+
+&lt;<span class="kw">script</span>&gt;
+  <span class="cm">// El bundle UMD expone window.HTMLEditor como namespace del módulo</span>
+  <span class="kw">const</span> { HTMLEditor } = window.HTMLEditor
+
+  <span class="kw">const</span> editor = <span class="kw">new</span> <span class="fn">HTMLEditor</span>(<span class="st">'#editor'</span>, {
+    content:    <span class="st">'&lt;p&gt;Hola mundo&lt;/p&gt;'</span>,
+    toolbar:    [<span class="st">'bold'</span>, <span class="st">'italic'</span>, <span class="st">'|'</span>, <span class="st">'h1'</span>, <span class="st">'h2'</span>, <span class="st">'|'</span>, <span class="st">'link'</span>, <span class="st">'image'</span>],
+    <span class="fn">onChange</span>:   (html) =&gt; console.<span class="fn">log</span>(html),
+    <span class="fn">onSave</span>:     (html) =&gt; <span class="fn">saveToServer</span>(html),
+  })
+&lt;/<span class="kw">script</span>&gt;</pre>
+    </div>
+
+    <div class="card">
+      <div class="card-label"><span class="card-label-dot"></span>ES Module / Vite / Webpack</div>
+      <pre class="code-block" style="margin-top:14px"><span class="kw">import</span> { HTMLEditor } <span class="kw">from</span> <span class="st">'@htmleditor/core'</span>
+<span class="kw">import</span> <span class="st">'@htmleditor/core/dist/htmleditor.css'</span>
 
 <span class="kw">const</span> editor = <span class="kw">new</span> <span class="fn">HTMLEditor</span>(<span class="st">'#editor'</span>, {
-  content: <span class="st">'&lt;p&gt;Hola&lt;/p&gt;'</span>,
+  content:  <span class="st">'&lt;p&gt;Hola&lt;/p&gt;'</span>,
   <span class="fn">onChange</span>: (html) =&gt; console.<span class="fn">log</span>(html),
 })
 
-<span class="cm">// Métodos disponibles</span>
-editor.<span class="fn">getHTML</span>()          <span class="cm">// → string con el HTML</span>
-editor.<span class="fn">setHTML</span>(<span class="st">'...'</span>)     <span class="cm">// carga nuevo contenido</span>
-editor.<span class="fn">setMode</span>(<span class="st">'code'</span>)   <span class="cm">// 'visual' | 'code' | 'preview'</span>
+<span class="cm">// Métodos</span>
+editor.<span class="fn">getHTML</span>()           <span class="cm">// → string con el HTML</span>
+editor.<span class="fn">setHTML</span>(<span class="st">'...'</span>)      <span class="cm">// carga nuevo contenido (sanitizado)</span>
+editor.<span class="fn">setMode</span>(<span class="st">'code'</span>)    <span class="cm">// 'visual' | 'code' | 'preview'</span>
 editor.<span class="fn">focus</span>()
 editor.<span class="fn">destroy</span>()
 
@@ -558,38 +823,37 @@ editor.<span class="fn">off</span>(<span class="st">'change'</span>, handler)</p
 
     <div class="card">
       <div class="card-label"><span class="card-label-dot"></span>Angular</div>
-      <pre class="code-block"><span class="cm">// angular.json → styles</span>
+      <pre class="code-block" style="margin-top:14px"><span class="cm">// angular.json → projects.architect.build.options.styles</span>
 <span class="st">"node_modules/@htmleditor/core/dist/htmleditor.css"</span>
 
 <span class="cm">// editor.component.ts</span>
-<span class="kw">import</span> { Component, AfterViewInit, OnDestroy } <span class="kw">from</span> <span class="st">'@angular/core'</span>
+<span class="kw">import</span> { Component, AfterViewInit, OnDestroy, Output, EventEmitter } <span class="kw">from</span> <span class="st">'@angular/core'</span>
 <span class="kw">import</span> { HTMLEditor } <span class="kw">from</span> <span class="st">'@htmleditor/core'</span>
 
 <span class="fn">@Component</span>({
   selector: <span class="st">'app-editor'</span>,
-  template: <span class="st">'&lt;div id="he-container"&gt;&lt;/div&gt;'</span>,
+  template: <span class="st">`&lt;div id="he-host"&gt;&lt;/div&gt;`</span>,
 })
 <span class="kw">export class</span> <span class="ty">EditorComponent</span> <span class="kw">implements</span> <span class="ty">AfterViewInit</span>, <span class="ty">OnDestroy</span> {
+  <span class="fn">@Output</span>() contentChange = <span class="kw">new</span> <span class="fn">EventEmitter</span>&lt;<span class="ty">string</span>&gt;()
   <span class="kw">private</span> editor!: <span class="ty">HTMLEditor</span>
 
   <span class="fn">ngAfterViewInit</span>() {
-    <span class="kw">this</span>.editor = <span class="kw">new</span> <span class="fn">HTMLEditor</span>(<span class="st">'#he-container'</span>, {
+    <span class="kw">this</span>.editor = <span class="kw">new</span> <span class="fn">HTMLEditor</span>(<span class="st">'#he-host'</span>, {
       toolbar: [<span class="st">'bold'</span>, <span class="st">'italic'</span>, <span class="st">'|'</span>, <span class="st">'h1'</span>, <span class="st">'h2'</span>, <span class="st">'|'</span>, <span class="st">'link'</span>, <span class="st">'image'</span>],
-      <span class="fn">onChange</span>: (html) =&gt; <span class="kw">this</span>.<span class="fn">onContentChange</span>(html),
+      <span class="fn">onChange</span>: (html) =&gt; <span class="kw">this</span>.contentChange.<span class="fn">emit</span>(html),
     })
   }
 
-  <span class="fn">ngOnDestroy</span>() { <span class="kw">this</span>.editor.<span class="fn">destroy</span>() }
-
-  <span class="fn">getContent</span>(): <span class="ty">string</span> { <span class="kw">return this</span>.editor.<span class="fn">getHTML</span>() }
-  <span class="fn">setContent</span>(html: <span class="ty">string</span>) { <span class="kw">this</span>.editor.<span class="fn">setHTML</span>(html) }
-  <span class="kw">private</span> <span class="fn">onContentChange</span>(html: <span class="ty">string</span>) { <span class="cm">/* emitir a formulario padre */</span> }
+  <span class="fn">ngOnDestroy</span>()               { <span class="kw">this</span>.editor.<span class="fn">destroy</span>() }
+  <span class="fn">getValue</span>(): <span class="ty">string</span>          { <span class="kw">return this</span>.editor.<span class="fn">getHTML</span>() }
+  <span class="fn">setValue</span>(html: <span class="ty">string</span>)      { <span class="kw">this</span>.editor.<span class="fn">setHTML</span>(html) }
 }</pre>
     </div>
 
     <div class="card">
-      <div class="card-label"><span class="card-label-dot"></span>Vue 3</div>
-      <pre class="code-block"><span class="kw">import</span> { onMounted, onUnmounted, ref } <span class="kw">from</span> <span class="st">'vue'</span>
+      <div class="card-label"><span class="card-label-dot"></span>Vue 3 (Composition API)</div>
+      <pre class="code-block" style="margin-top:14px"><span class="kw">import</span> { onMounted, onUnmounted, ref } <span class="kw">from</span> <span class="st">'vue'</span>
 <span class="kw">import</span> { HTMLEditor } <span class="kw">from</span> <span class="st">'@htmleditor/core'</span>
 <span class="kw">import</span> <span class="st">'@htmleditor/core/dist/htmleditor.css'</span>
 
@@ -598,25 +862,40 @@ editor.<span class="fn">off</span>(<span class="st">'change'</span>, handler)</p
 
 <span class="fn">onMounted</span>(() =&gt; {
   editor = <span class="kw">new</span> <span class="fn">HTMLEditor</span>(<span class="st">'#editor'</span>, {
+    content:  html.value,
     <span class="fn">onChange</span>: (h) =&gt; { html.value = h },
   })
 })
 
-<span class="fn">onUnmounted</span>(() =&gt; editor.<span class="fn">destroy</span>())</pre>
+<span class="fn">onUnmounted</span>(() =&gt; editor?.<span class="fn">destroy</span>())</pre>
     </div>
 
     <div class="card">
-      <div class="card-label"><span class="card-label-dot"></span>Instalación</div>
-      <pre class="code-block"><span class="cm"># Desde npm (cuando esté publicado)</span>
-npm install @htmleditor/core
+      <div class="card-label"><span class="card-label-dot"></span>Spring Boot + Thymeleaf</div>
+      <pre class="code-block" style="margin-top:14px"><span class="cm">&lt;!-- template.html --&gt;</span>
+&lt;<span class="kw">link</span> <span class="at">rel</span>=<span class="st">"stylesheet"</span> <span class="at">th:href</span>=<span class="st">"@{/vendor/htmleditor.css}"</span>/&gt;
 
-<span class="cm"># Instalación local durante desarrollo</span>
-npm install /ruta/al/proyecto/htmleditor
+&lt;<span class="kw">div</span> <span class="at">id</span>=<span class="st">"content"</span> <span class="at">th:utext</span>=<span class="st">"${post.content}"</span>&gt;&lt;/<span class="kw">div</span>&gt;
 
-<span class="cm"># Build manual</span>
-cd htmleditor
-npm install
-npm run build   <span class="cm"># genera dist/</span></pre>
+&lt;<span class="kw">script</span> <span class="at">th:src</span>=<span class="st">"@{/vendor/htmleditor.js}"</span>&gt;&lt;/<span class="kw">script</span>&gt;
+&lt;<span class="kw">script</span>&gt;
+  <span class="cm">// El bundle UMD expone el namespace — la clase está en .HTMLEditor</span>
+  <span class="kw">const</span> EditorClass = window.HTMLEditor.HTMLEditor
+
+  <span class="kw">const</span> el          = document.<span class="fn">getElementById</span>(<span class="st">'content'</span>)
+  <span class="kw">const</span> initialHTML = el.innerHTML
+  el.innerHTML      = <span class="st">''</span>   <span class="cm">// limpiar antes de montar</span>
+
+  <span class="kw">const</span> editor = <span class="kw">new</span> <span class="fn">EditorClass</span>(el, { content: initialHTML })
+
+  document.<span class="fn">querySelector</span>(<span class="st">'form'</span>).<span class="fn">addEventListener</span>(<span class="st">'submit'</span>, () =&gt; {
+    <span class="kw">const</span> hidden   = document.<span class="fn">createElement</span>(<span class="st">'input'</span>)
+    hidden.type    = <span class="st">'hidden'</span>
+    hidden.name    = <span class="st">'content'</span>
+    hidden.value   = editor.<span class="fn">getHTML</span>()
+    document.<span class="fn">querySelector</span>(<span class="st">'form'</span>).<span class="fn">appendChild</span>(hidden)
+  })
+&lt;/<span class="kw">script</span>&gt;</pre>
     </div>
   </div>
 
@@ -625,36 +904,26 @@ npm run build   <span class="cm"># genera dist/</span></pre>
 <!-- UMD -->
 <script src="../dist/htmleditor.js"></script>
 <script>
-  // ── Resolve class (UMD exposes window.HTMLEditor as module object) ──────
   const HE = window.HTMLEditor.HTMLEditor || window.HTMLEditor.default
 
-  // ── Shared sample content ───────────────────────────────────────────────
-  const SAMPLE_HTML = `<h2>HTMLEditor — características</h2>
-<p>Este es un editor WYSIWYG de <strong>código abierto</strong>, sin dependencias runtime, distribuible como <em>UMD</em> o <em>ESM</em>.</p>
-<h3>Formatos de texto</h3>
+  // ── Sample content ────────────────────────────────────────────────────────
+  const SAMPLE_HTML = `<h2>HTMLEditor v0.2.0</h2>
+<p>Editor WYSIWYG <strong>sin dependencias</strong> en runtime. Distribuible como <em>UMD</em> o <em>ESM</em>, con TypeScript types incluidos.</p>
+<h3>Formatos disponibles</h3>
 <ul>
   <li>Negrita, cursiva, subrayado, tachado</li>
-  <li>Encabezados H1, H2, H3</li>
-  <li>Listas ordenadas y sin orden</li>
+  <li>Encabezados H1, H2, H3 y párrafo normal</li>
+  <li>Listas ordenadas, sin orden, sangría</li>
   <li>Citas y separadores horizontales</li>
 </ul>
-<h3>Código inline y bloques</h3>
-<p>Puedes escribir código inline como <code>const x = 42</code> o insertar bloques con color de fondo personalizado.</p>
-<blockquote>Cambia al modo <strong>Código</strong> para editar el HTML directo, o a <strong>Preview</strong> para ver el resultado final.</blockquote>`
+<h3>Código</h3>
+<p>Inline: <code>const editor = new HTMLEditor('#app')</code></p>
+<blockquote>Cambia al modo <strong>Código</strong> para editar el HTML directo, o a <strong>Preview</strong> para ver el resultado renderizado.</blockquote>`
 
-  // ══ Editor completo ═════════════════════════════════════════════════════
+  // ══ Editor completo ════════════════════════════════════════════════════════
   const editorFull = new HE('#editor-full', {
     content: SAMPLE_HTML,
     mode: 'visual',
-    toolbar: [
-      'bold', 'italic', 'underline', 'strikethrough', '|',
-      'h1', 'h2', 'h3', 'paragraph', '|',
-      'ul', 'ol', 'blockquote', '|',
-      'link', 'image', 'code', 'codeblock', '|',
-      'table', 'hr', '|',
-      'fontfamily', 'emoji', 'attachment',
-    ],
-    placeholder: 'Empieza a escribir...',
     onChange(html) {
       document.getElementById('output-full').textContent = html
     },
@@ -666,34 +935,24 @@ npm run build   <span class="cm"># genera dist/</span></pre>
   const _modes = ['visual', 'code', 'preview']
   let _modeIdx = 0
 
-  function getHTML() {
-    document.getElementById('output-full').textContent = editorFull.getHTML()
-  }
-  function loadSample() {
-    editorFull.setHTML(SAMPLE_HTML)
-  }
-  function clearEditor() {
-    editorFull.setHTML('<p><br></p>')
-    document.getElementById('output-full').textContent = '—'
-  }
-  function cycleMode() {
-    _modeIdx = (_modeIdx + 1) % _modes.length
-    editorFull.setMode(_modes[_modeIdx])
-  }
+  function getHTML()    { document.getElementById('output-full').textContent = editorFull.getHTML() }
+  function loadSample() { editorFull.setHTML(SAMPLE_HTML) }
+  function clearEditor(){ editorFull.setHTML('<p><br></p>'); document.getElementById('output-full').textContent = '—' }
+  function cycleMode()  { _modeIdx = (_modeIdx + 1) % _modes.length; editorFull.setMode(_modes[_modeIdx]) }
 
-  // ══ Editor texto simple ══════════════════════════════════════════════════
-  const editorText = new HE('#editor-text', {
-    content: '<p>Editor minimalista para texto enriquecido básico. Presiona <strong>Ctrl+S</strong> para guardar.</p>',
-    toolbar: ['bold', 'italic', 'underline', '|', 'ul', 'ol'],
+  // ══ Editor texto simple ════════════════════════════════════════════════════
+  new HE('#editor-text', {
+    content: '<p>Editor minimalista para texto enriquecido. Presiona <strong>Ctrl+S</strong> para activar el callback.</p>',
+    toolbar: ['bold', 'italic', 'underline', '|', 'ul', 'ol', 'indent', 'outdent'],
     placeholder: 'Escribe aquí...',
     onSave(html) {
       document.getElementById('output-text').textContent = '[onSave] ' + html
     },
   })
 
-  // ══ Editor código + tablas ═══════════════════════════════════════════════
-  const editorCode = new HE('#editor-code', {
-    content: '<p>Editor para documentación técnica.</p>',
+  // ══ Editor documentación ═══════════════════════════════════════════════════
+  new HE('#editor-code', {
+    content: '<p>Editor para documentación técnica con soporte de código, tablas y enlaces.</p>',
     toolbar: ['bold', 'italic', '|', 'code', 'codeblock', '|', 'table', '|', 'link'],
     placeholder: 'Escribe documentación técnica...',
     onChange(html) {
@@ -701,13 +960,13 @@ npm run build   <span class="cm"># genera dist/</span></pre>
     },
   })
 
-  // ══ Editor API demo ═════════════════════════════════════════════════════
+  // ══ Editor API demo ════════════════════════════════════════════════════════
   let editorApi = null
 
   function initApiEditor() {
     editorApi = new HE('#editor-api', {
       content: '<p>Usa los botones de abajo para probar los métodos de la API en tiempo real.</p>',
-      toolbar: ['bold', 'italic', '|', 'h1', 'h2'],
+      toolbar: ['bold', 'italic', '|', 'h1', 'h2', '|', 'ul', 'ol'],
       onReady(instance) {
         document.getElementById('output-api').textContent = '[onReady] Editor listo. Modo: ' + instance.getMode()
       },
@@ -715,37 +974,56 @@ npm run build   <span class="cm"># genera dist/</span></pre>
   }
   initApiEditor()
 
-  function apiGetHTML() {
-    document.getElementById('output-api').textContent = '[getHTML()] ' + editorApi.getHTML()
-  }
-  function apiSetHTML() {
-    editorApi.setHTML('<h2>Contenido cargado via <code>setHTML()</code></h2><p>El método <strong>setHTML</strong> reemplaza el contenido completo del editor.</p>')
-    document.getElementById('output-api').textContent = '[setHTML()] Contenido actualizado.'
-  }
+  function apiGetHTML()      { document.getElementById('output-api').textContent = '[getHTML()] ' + editorApi.getHTML() }
+  function apiSetHTML()      { editorApi.setHTML('<h2>Cargado via <code>setHTML()</code></h2><p>El método <strong>setHTML</strong> reemplaza el contenido completo del editor y lo sanitiza.</p>'); document.getElementById('output-api').textContent = '[setHTML()] Contenido actualizado.' }
   function apiSetModeCode()    { editorApi.setMode('code');    document.getElementById('output-api').textContent = '[setMode("code")]' }
   function apiSetModeVisual()  { editorApi.setMode('visual');  document.getElementById('output-api').textContent = '[setMode("visual")]' }
   function apiSetModePreview() { editorApi.setMode('preview'); document.getElementById('output-api').textContent = '[setMode("preview")]' }
-
   function apiDestroy() {
     if (!editorApi) { document.getElementById('output-api').textContent = 'Ya fue destruido. Usa Reiniciar.'; return }
-    editorApi.destroy()
-    editorApi = null
-    document.getElementById('output-api').textContent = '[destroy()] Editor desmontado. El DOM y los listeners fueron liberados.'
+    editorApi.destroy(); editorApi = null
+    document.getElementById('output-api').textContent = '[destroy()] Editor desmontado. DOM y listeners liberados.'
   }
   function apiReinit() {
-    if (editorApi) { apiDestroy() }
-    // El div queda vacío después de destroy(), lo recreamos
+    if (editorApi) apiDestroy()
     document.getElementById('editor-api').innerHTML = ''
     initApiEditor()
     document.getElementById('output-api').textContent = '[reinit] Nuevo editor creado.'
   }
 
-  // ══ Tabs ════════════════════════════════════════════════════════════════
-  function showSection(id) {
+  // ══ Theming ════════════════════════════════════════════════════════════════
+  const THEMES = {
+    blue:    { '--he-primary':'#2563eb','--he-primary-hover':'#1d4ed8','--he-primary-light':'#eff6ff','--he-bg':'#fff','--he-bg-toolbar':'#f8fafc','--he-border':'#e2e8f0','--he-text':'#0f172a','--he-text-muted':'#64748b' },
+    violet:  { '--he-primary':'#7c3aed','--he-primary-hover':'#6d28d9','--he-primary-light':'#f5f3ff','--he-bg':'#fff','--he-bg-toolbar':'#faf5ff','--he-border':'#e2e8f0','--he-text':'#0f172a','--he-text-muted':'#64748b' },
+    emerald: { '--he-primary':'#059669','--he-primary-hover':'#047857','--he-primary-light':'#ecfdf5','--he-bg':'#fff','--he-bg-toolbar':'#f0fdf4','--he-border':'#d1fae5','--he-text':'#0f172a','--he-text-muted':'#64748b' },
+    red:     { '--he-primary':'#dc2626','--he-primary-hover':'#b91c1c','--he-primary-light':'#fff1f2','--he-bg':'#fff','--he-bg-toolbar':'#fff5f5','--he-border':'#fecdd3','--he-text':'#0f172a','--he-text-muted':'#64748b' },
+    orange:  { '--he-primary':'#ea580c','--he-primary-hover':'#c2410c','--he-primary-light':'#fff7ed','--he-bg':'#fff','--he-bg-toolbar':'#fff7ed','--he-border':'#fed7aa','--he-text':'#0f172a','--he-text-muted':'#64748b' },
+    dark:    { '--he-primary':'#60a5fa','--he-primary-hover':'#93c5fd','--he-primary-light':'rgba(96,165,250,.12)','--he-bg':'#1e293b','--he-bg-toolbar':'#0f172a','--he-border':'#334155','--he-text':'#f1f5f9','--he-text-muted':'#94a3b8' },
+  }
+  let editorTheme = null
+
+  function initThemeEditor() {
+    editorTheme = new HE('#editor-theme', {
+      content: '<p>Cambia el tema con los botones de color de arriba para ver la transformación en tiempo real.</p><h3>Formatos de ejemplo</h3><ul><li>Elemento de lista</li><li>Otro elemento</li></ul><blockquote>Una cita de ejemplo con el tema aplicado.</blockquote>',
+      toolbar: ['bold', 'italic', 'underline', '|', 'h2', 'h3', '|', 'ul', 'ol', '|', 'blockquote', 'link'],
+    })
+  }
+  initThemeEditor()
+
+  function applyTheme(name, btn) {
+    document.querySelectorAll('.theme-swatch').forEach(s => s.classList.remove('active'))
+    btn.classList.add('active')
+    const vars = THEMES[name]
+    const el = document.querySelector('#editor-theme .he-editor') || document.getElementById('editor-theme')
+    Object.entries(vars).forEach(([k, v]) => el.style.setProperty(k, v))
+  }
+
+  // ══ Tabs ════════════════════════════════════════════════════════════════════
+  function showSection(id, btn) {
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'))
     document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'))
     document.getElementById('section-' + id).classList.add('active')
-    event.currentTarget.classList.add('active')
+    btn.classList.add('active')
   }
 </script>
 </body>
