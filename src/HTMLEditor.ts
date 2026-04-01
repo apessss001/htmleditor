@@ -13,12 +13,13 @@ import type {
 } from './types'
 
 const DEFAULT_TOOLBAR: ToolbarItem[] = [
-  'bold', 'italic', 'underline', 'strikethrough', '|',
   'h1', 'h2', 'h3', 'paragraph', '|',
-  'ul', 'ol', 'blockquote', '|',
-  'link', 'image', 'code', 'codeblock', '|',
-  'table', 'hr', '|',
-  'fontfamily', 'emoji', 'attachment',
+  'bold', 'italic', 'underline', 'strikethrough', '|',
+  'ul', 'ol', 'indent', 'outdent', 'blockquote', '|',
+  'link', 'image', 'table', 'hr', '|',
+  'code', 'codeblock', '|',
+  'fontfamily', '|',
+  'emoji', 'attachment',
 ]
 
 export class HTMLEditor {

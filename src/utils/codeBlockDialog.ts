@@ -11,6 +11,8 @@ export interface CodeBlockConfig {
 }
 
 const LANGUAGES = [
+  { label: 'HTML',       value: 'html'       },
+  { label: 'CSS',        value: 'css'        },
   { label: 'JavaScript', value: 'javascript' },
   { label: 'TypeScript', value: 'typescript' },
   { label: 'Python',     value: 'python'     },

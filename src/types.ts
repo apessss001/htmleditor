@@ -23,6 +23,8 @@ export type ToolbarButton =
   | 'hr'
   | 'emoji'
   | 'attachment'
+  | 'indent'
+  | 'outdent'
 
 /** '|' is a visual separator in the toolbar */
 export type ToolbarItem = ToolbarButton | '|'

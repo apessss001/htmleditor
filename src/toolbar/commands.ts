@@ -23,6 +23,8 @@ export type CommandName =
   | 'fontfamily'
   | 'hr'
   | 'download'
+  | 'indent'
+  | 'outdent'
 
 /** Execute a formatting command on the editable element */
 export function execCommand(cmd: CommandName, value?: string): void {
@@ -62,6 +64,12 @@ export function execCommand(cmd: CommandName, value?: string): void {
       break
     case 'hr':
       document.execCommand('insertHorizontalRule', false)
+      break
+    case 'indent':
+      document.execCommand('indent', false)
+      break
+    case 'outdent':
+      document.execCommand('outdent', false)
       break
     case 'code':
       wrapSelectionWith('code')

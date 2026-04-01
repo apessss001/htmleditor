@@ -100,7 +100,7 @@ Sobreescribe variables CSS:
 ## Desarrollo
 
 ```bash
-git clone https://github.com/tu-usuario/htmleditor
+git clone https://github.com/apessss001/htmleditor
 cd htmleditor
 npm install
 npm run dev      # abre demo con HMR
